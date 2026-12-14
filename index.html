@@ -83,8 +83,7 @@ h3{font-size:16px;font-weight:700}
 section{display:flex;flex-direction:column;gap:10px}
 .dashed{min-height:52px;border-radius:999px;border:1.5px dashed var(--ink);background:none;width:100%;font-weight:600;cursor:pointer;font-size:15px}
 .hint{font-size:13px;color:var(--mut);margin-top:-6px}
-.need{font-size:13px;color:var(--mut);text-align:center;min-height:0}
-.need:empty{display:none}
+.need{font-size:13px;color:var(--mut);text-align:center;min-height:18px;line-height:18px}
 .gear{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;border:0;cursor:pointer;flex:none}
 </style>
 </head>
@@ -236,7 +235,11 @@ function gates(){const b=document.getElementById('go');if(!b)return;const p=P();
  if(S.screen==='s03')miss=!p.people.length?'Wybierz osobę albo kliknij „Zrobię to sam/sama”':p.when===null||(p.when===1&&!p.time)?'Wybierz porę':p.where===null||(p.where===1&&!p.whereTxt.trim())?'Wybierz miejsce':'';
  if(S.screen==='s03a')miss=(p.obst===null&&!p.obstTxt.trim())?'Wybierz, co może przeszkodzić':(p.react===null&&!p.reactTxt.trim())?'Wybierz, co wtedy zrobisz':'';
  b.disabled=!!miss;document.getElementById('need').textContent=miss}
-function render(top){const b=document.getElementById('body');const y=top||!b?0:b.scrollTop;document.getElementById('app').innerHTML=SCR[S.screen]();gates();const nb=document.getElementById('body');if(nb)nb.scrollTop=y}
+function render(top){const app=document.getElementById('app');const t=document.createElement('div');t.innerHTML=SCR[S.screen]();const nw=[...t.children],old=[...app.children];
+ const same=!top&&old.length===nw.length&&nw.every((n,i)=>n.tagName===old[i].tagName&&n.className===old[i].className&&n.id===old[i].id);
+ if(same){nw.forEach((n,i)=>{if(old[i].innerHTML!==n.innerHTML)old[i].innerHTML=n.innerHTML})}
+ else{app.replaceChildren(...nw);const nb=document.getElementById('body');if(nb)nb.scrollTop=0}
+ gates()}
 render(true);
 </script>
 </body>
