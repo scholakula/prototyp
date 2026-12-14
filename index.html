@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFE2D6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Prototyp">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Prototyp aplikacji ruchowej</title>
+<meta name="claude:search" content="Klikalny prototyp aplikacji mobilnej, która codziennie proponuje krótką aktywność ruchową z drugą osobą. Użytkownik wybiera zadanie, osobę, porę i plan B, ocenia nastrój przed i po, a potem widzi kalendarz i wykres nastroju. Jasny, ciepły wygląd w stylu aplikacji na telefon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF8F4;--peach:#FFE2D6;--peach2:#FFD9CB;--ink:#1B3A4B;--muted:#5D7280;--card:#fff;--pink:#E8606A;--teal:#4FA8B8;--sky:#DDEFF3;--line:#E9E2DD;--sel:#FFE2D6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#E8E4E1;overscroll-behavior:none;font-family:Inter,system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent}
+#app{max-width:420px;margin:0 auto;min-height:100dvh;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);background:var(--bg);position:relative;display:flex;flex-direction:column}
+h1,h2,.title{font-family:"Bricolage Grotesque",Inter,sans-serif;font-weight:700;letter-spacing:-.01em}
+h1{font-size:28px;line-height:1.15}
+h2{font-size:22px;line-height:1.2}
+p,li,label,input,button{font-size:16px;line-height:1.45}
+.small{font-size:13px;color:var(--muted)}
+.head{background:var(--peach);padding:20px 20px 24px;border-radius:0 0 28px 28px}
+.content{flex:1;padding:20px;display:flex;flex-direction:column;gap:16px;overflow-y:auto;padding-bottom:110px}
+.content.nonav{padding-bottom:28px}
+.back{background:none;border:0;color:var(--ink);display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;font-size:15px}
+.card{background:var(--card);border-radius:20px;padding:20px;box-shadow:0 2px 10px rgba(27,58,75,.06);display:flex;flex-direction:column;gap:12px;position:relative}
+.pill{display:inline-block;background:var(--peach);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
+.pill.blue{background:var(--sky)}
+.btn{min-height:52px;border-radius:999px;border:0;background:var(--ink);color:#fff;font-weight:600;width:100%;cursor:pointer}
+.btn:disabled{opacity:.35;cursor:default}
+.btn2{min-height:48px;border-radius:999px;border:0;background:var(--peach);color:var(--ink);font-weight:600;width:100%;cursor:pointer}
+.btn3{min-height:44px;border-radius:999px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-weight:600;padding:0 16px;cursor:pointer}
+.link{background:none;border:0;color:var(--ink);min-height:44px;width:100%;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;border-radius:999px;border:0;background:#fff;padding:0 16px;cursor:pointer;color:var(--ink);box-shadow:0 1px 4px rgba(27,58,75,.06)}
+.chip.on{background:var(--ink);color:#fff;font-weight:600}
+.half{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.half .chip,.half input{width:100%}
+input.field,textarea.field{min-height:48px;border-radius:16px;border:1.5px solid transparent;background:#fff;padding:12px 16px;width:100%;color:var(--ink);font-family:inherit}
+input.pillfield{border-radius:999px;border:2px solid var(--ink);min-height:44px;padding:0 16px;background:#fff}
+.field:focus,.pillfield:focus{outline:none;border-color:var(--ink)}
+.opt{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:12px 14px;min-height:52px;border:1.5px solid transparent;cursor:pointer;text-align:left;width:100%;color:var(--ink)}
+.opt .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);flex:none;display:grid;place-items:center}
+.opt.on{background:var(--sel);border-color:var(--ink);font-weight:600}
+.opt.on .dot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.person{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:10px 14px;min-height:60px;width:100%;border:0;cursor:pointer;text-align:left;color:var(--ink)}
+.person.on{background:#E4E1DE}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:600;flex:none}
+.check{margin-left:auto;width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center}
+.person.on .check{background:var(--ink);color:#fff}
+.moods{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.mood{background:#fff;border:1.5px solid transparent;border-radius:16px;min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:14px 2px;cursor:pointer;color:var(--ink);font-size:13px;text-align:center}
+.mood.on{background:var(--sel);border-color:var(--ink);font-weight:600}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:#fff;display:grid;grid-template-columns:repeat(4,1fr);padding:10px 8px calc(10px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;box-shadow:0 -2px 12px rgba(27,58,75,.06)}
+.nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--muted);min-height:48px;cursor:pointer}
+.nav button.on{color:var(--ink);font-weight:600}
+.nav button.on svg{background:var(--peach);border-radius:999px;padding:3px 14px;box-sizing:content-box}
+.toast{background:var(--sky);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+.row{display:flex;align-items:center;gap:12px}
+.art{position:absolute;right:14px;top:14px}
+.lock{flex:1;background:var(--peach);display:flex;flex-direction:column;align-items:center;padding:60px 16px;gap:4px}
+.notif{background:#fff;border-radius:20px;padding:14px;display:flex;gap:12px;width:100%;margin-top:28px;border:0;text-align:left;cursor:pointer;color:var(--ink)}
+.icon{width:36px;height:36px;border-radius:10px;background:var(--ink);display:grid;place-items:center;flex:none}
+.day{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.day b{width:40px;flex:none}
+.entry{background:#fff;border-radius:14px;padding:10px 12px;flex:1;display:flex;justify-content:space-between;gap:8px}
+.entry.done{background:#E7F2EC}
+.cmp{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.cmp div{background:var(--bg);border-radius:14px;padding:12px;text-align:center}
+.sticky{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding-top:16px;display:flex;flex-direction:column;gap:4px}
+section{display:flex;flex-direction:column;gap:10px}
+section>h3{font-size:16px;font-weight:600}
+@media(max-width:500px){html,body{background:var(--bg)}#app{max-width:none}.nav{max-width:none}}
+.lock{padding-top:calc(60px + env(safe-area-inset-top))}
+.head{padding-top:calc(20px + env(safe-area-inset-top))}
+#app>.content:first-child{padding-top:calc(16px + env(safe-area-inset-top))}
+.content{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+.content.nonav{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.sticky{position:static;background:none;padding-bottom:0}
+.content>*{flex-shrink:0}
+.lock{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:50}
+body.peachtop::before{background:var(--peach)}
+.nav{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+/* iPhone 15 Pro: Dynamic Island ~59px, pasek domowy ~34px */
+:root{--st:max(env(safe-area-inset-top),0px);--sb:max(env(safe-area-inset-bottom),0px)}
+@media (display-mode: standalone){:root{--st:max(env(safe-area-inset-top),59px);--sb:max(env(safe-area-inset-bottom),34px)}}
+body::before{height:var(--st)}
+.head{padding-top:calc(16px + var(--st))}
+#app>.content:first-child{padding-top:calc(12px + var(--st))}
+.lock{padding-top:calc(48px + var(--st));padding-bottom:calc(24px + var(--sb))}
+.content{padding-bottom:calc(110px + var(--sb))}
+.content.nonav{padding-bottom:calc(20px + var(--sb))}
+.nav{padding-bottom:calc(8px + var(--sb))}
+.head{padding-top:calc(34px + var(--st))}
+#app>.content:first-child{padding-top:calc(30px + var(--st))}
+.nav{padding-bottom:max(6px,calc(var(--sb) - 14px))}
+.content{padding-bottom:calc(96px + var(--sb))}
+.chip.on,.opt.on,.mood.on{font-weight:inherit}
+.chip,.opt,.mood,.person,.btn,.btn2,.btn3{transition:none;transform:none!important}
+.opt,.mood{border-width:1.5px}
+body::before{display:none}
+:root{--st:env(safe-area-inset-top)}
+@media (display-mode: standalone){:root{--st:env(safe-area-inset-top)}}
+.head{padding-top:calc(8px + var(--st))}
+#app>.content:first-child{padding-top:calc(4px + var(--st))}
+.lock{padding-top:calc(40px + var(--st))}
+.half .chip{white-space:nowrap;padding:0 10px;font-size:15px}
+.head{padding-top:calc(30px + var(--st))}
+#app>.content:first-child{padding-top:calc(20px + var(--st))}
+.art ~ h2{padding-right:104px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const TASKS={
+ powrot:{t:'Wspólny powrót',min:15,short:'Po zajęciach przejdźcie razem pieszo do metra albo przystanek dalej.',desc:'Po zajęciach przejdź z kimś z grupy pieszo do metra albo przystanek dalej, zamiast od razu wsiadać do autobusu.',gain:'Chwilę ruchu po zajęciach i okazję do rozmowy.',hard:'Trzeba zagadać i dopasować się do drugiej osoby. Zwykle wystarczy jedno krótkie pytanie.',cw:['Przejdziemy chociaż do najbliższego przystanku','Przejdę się i zadzwonię do kogoś po drodze','Przełożymy na jutro'],cws:['Przejdę chociaż do najbliższego przystanku','Zadzwonię do kogoś i porozmawiamy po drodze','Przełożę na jutro']},
+ przerwa:{t:'Przerwa na zewnątrz',min:10,short:'Na dłuższej przerwie wyjdź z kimś z grupy na zewnątrz.',desc:'Na dłuższej przerwie wyjdź z kimś z grupy na zewnątrz, zamiast zostawać w sali.',gain:'Krótką przerwę od siedzenia i rozmowę poza salą.',hard:'Przerwa szybko mija. Wystarczy wyjść tuż przed budynek.',cw:['Wyjdziemy chociaż na 5 minut przed budynek','Przejdę się po korytarzu albo schodach','Przełożymy na następną przerwę'],cws:['Wyjdę chociaż na 5 minut przed budynek','Przejdę się po korytarzu albo schodach','Przełożę na następną przerwę']},
+ zakupy:{t:'Zakupy pieszo',min:15,short:'Idźcie razem do sklepu na piechotę.',desc:'Idźcie razem do sklepu na piechotę, zamiast jechać albo zamawiać.',gain:'Ruch przy okazji czegoś, co i tak trzeba zrobić, i czas z drugą osobą.',hard:'Trzeba zgrać się w czasie. Wystarczy pójść do bliższego sklepu.',cw:['Pójdziemy do bliższego sklepu','Pójdę i zadzwonię do kogoś po drodze','Przełożymy zakupy na jutro'],cws:['Pójdę do bliższego sklepu','Zadzwonię do kogoś i porozmawiamy po drodze','Przełożę zakupy na jutro']},
+ rozmowa:{t:'Rozmowa w drodze',min:15,short:'Zadzwoń do kogoś bliskiego i porozmawiajcie, kiedy idziesz pieszo.',desc:'Zadzwoń do kogoś bliskiego i porozmawiajcie, kiedy idziesz pieszo, na przykład z zajęć do domu.',gain:'Spacer mija szybciej, a przy okazji jest kontakt z bliską osobą.',hard:'Trzeba znaleźć chwilę, która pasuje obu osobom.',cw:['Porozmawiamy krócej, choćby 5 minut','Zadzwonię do kogoś innego','Przełożymy rozmowę na jutro'],cws:['Porozmawiam krócej, choćby 5 minut','Zadzwonię do kogoś innego','Przełożę rozmowę na jutro']},
+ trening:{t:'Wspólny trening',min:20,lvl:'Wyższy poziom',short:'Zróbcie razem krótki trening na siłowni albo w parku.',desc:'Zróbcie razem krótki trening na siłowni albo w parku.',gain:'Łatwiej się zabrać, gdy ktoś na Ciebie czeka. Po treningu jest okazja do rozmowy.',hard:'To większy wysiłek niż spacer. Możecie zacząć od kilku prostych ćwiczeń.',cw:['Zrobimy krótszy trening, 10 minut','Poćwiczę w domu i napiszę, jak poszło','Przełożymy na inny dzień'],cws:['Zrobię krótszy trening, 10 minut','Poćwiczę w domu','Przełożę na inny dzień']}
+};
+const PEOPLE=[{n:'Marta',i:'Martą',d:'z grupy',c:'#FCD8DC'},{n:'Zosia',i:'Zosią',d:'współlokatorka',c:'#FFE0D1'},{n:'Kuba',i:'Kubą',d:'z roku',c:'#DDEFF3'},{n:'Ania',i:'Anią',d:'z koła naukowego',c:'#E2EADA'}];
+const MOODS=['Bardzo źle','Źle','Tak sobie','Dobrze','Bardzo dobrze'];
+const NICE=['Rozmowa','Ruch','Odpoczynek od nauki','Wyjście na zewnątrz'];
+const BLOCKERS=['Brak czasu','Druga osoba nie mogła','Pogoda','Brak siły','Coś innego'];
+const fresh=()=>({task:'powrot',people:[],solo:false,when:null,whenTxt:'',where:null,whereTxt:'',obst:null,obstTxt:'',react:null,reactTxt:'',before:null,after:null,nice:[],win:'',blocker:null});
+let S={screen:'s01',hist:[],p:fresh()};
+const store={get(){try{return JSON.parse(localStorage.getItem('proto_log')||'[]')}catch(e){return[]}},add(e){try{const a=store.get();a.push(e);localStorage.setItem('proto_log',JSON.stringify(a))}catch(x){}}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function go(s){S.hist.push(S.screen);S.screen=s;render();window.scrollTo(0,0)}
+function back(){S.screen=S.hist.pop()||'s01';render();window.scrollTo(0,0)}
+function face(l,size=28){const mouths=['M9 21q7-6 14 0','M10 20q6-3 12 0','M10 19h12','M10 18q6 4 12 0','M9 17q7 7 14 0'];return `<svg width="${size}" height="${size}" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="16" cy="16" r="13"/><circle cx="11.5" cy="13" r="1" fill="currentColor"/><circle cx="20.5" cy="13" r="1" fill="currentColor"/><path d="${mouths[l]}"/></svg>`}
+const ART=`<svg width="112" height="70" viewBox="0 0 112 70" fill="none"><path d="M10 48 L40 36 L62 54 L92 34" stroke="#4FA8B8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="48" r="7" fill="#fff" stroke="#4FA8B8" stroke-width="4"/><circle cx="96" cy="30" r="11" fill="#E8606A"/></svg>`;
+const ico={dzis:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>',bud:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.5c3 0 6 2 6 5.5"/></svg>',kal:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',nas:face(3,20)};
+const arrowL='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+function nav(on){const it=[['dzis','Dziś','s01'],['bud','Buddies','s09'],['kal','Kalendarz','s08'],['nas','Nastrój','s10']];return `<nav class="nav">${it.map(([k,l,s])=>`<button class="${on===k?'on':''}" onclick="S.hist=[];S.screen='${s}';render()">${ico[k]}${l}</button>`).join('')}</nav>`}
+const B=t=>`<button class="back" onclick="back()">${arrowL} ${t||'Wróć'}</button>`;
+const P=()=>S.p, T=()=>TASKS[P().task];
+const who=()=>{const p=P();if(p.solo||!p.people.length)return null;return PEOPLE[p.people[p.people.length-1]]};
+const whenStr=()=>P().when===1?(P().whenTxt||'inna pora'):'jutro 15:10';
+const whereStr=()=>P().where===1?(P().whereTxt||'inne miejsce'):'wyjście z uczelni';
+function set(k,v){P()[k]=v;render()}
+function toggle(k,i){const a=P()[k];const j=a.indexOf(i);j<0?a.push(i):a.splice(j,1);render()}
+
+const SCREENS={
+s00:()=>`<div class="lock"><p>wtorek, 11 listopada</p><div class="title" style="font-size:64px">21:00</div>
+ <button class="notif" onclick="go('s01')"><span class="icon">${'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8"/></svg>'}</span><span><b style="font-size:14px">Na jutro</b><br><span style="font-size:15px">Wspólny powrót z zajęć, 15 min</span></span></button>
+ <p class="small" style="margin-top:auto">Kliknij powiadomienie</p></div>`,
+s01:()=>`<div class="head"><h1>Cześć, Ola</h1><p class="small">Wtorek, 11 listopada</p></div>
+ <div class="content"><div class="card"><span class="pill" style="align-self:flex-start">Na jutro</span><span class="art">${ART}</span>
+ <h2 style="margin-top:8px">${TASKS.powrot.t}</h2><span class="pill" style="align-self:flex-start">15 min</span><p>${TASKS.powrot.short}</p>
+ <button class="btn" onclick="P().task='powrot';go('s02')">Zobacz zadanie</button></div>
+ ${planCard()}</div>${nav('dzis')}`,
+s02:()=>{const t=T();return `<div class="head">${B()}<span class="pill" style="background:#fff">${t.min} min</span>${t.lvl?` <span class="pill blue">${t.lvl}</span>`:''}<h1 style="margin-top:8px">${t.t}</h1></div>
+ <div class="content nonav"><p>${t.desc}</p>
+ <div class="card"><b>Co możesz zyskać</b><p>${t.gain}</p></div>
+ <div class="card"><b>Co może być trudne</b><p>${t.hard}</p></div>
+ <p class="small">Dobrane do Twojej pory: po zajęciach</p>
+ <div class="sticky"><button class="btn" onclick="go('s03')">Biorę to</button>${P().task==='powrot'&&S.hist[S.hist.length-1]!=='s02b'?`<button class="btn2" style="margin-top:8px" onclick="go('s02b')">Pokaż inne zadanie</button>`:''}</div></div>`},
+s02b:()=>`<div class="content nonav">${B()}<h1>Inne zadania na jutro</h1>
+ ${['przerwa','zakupy','rozmowa','trening'].map(k=>{const t=TASKS[k];return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><b style="font-size:17px">${t.t}</b><span style="text-align:right">${t.lvl?`<span class="pill blue">${t.lvl}</span><br>`:''}<span class="pill">${t.min} min</span></span></div>
+ <div class="row" style="align-items:flex-end;justify-content:space-between"><p>${t.short}</p><button class="btn3" onclick="P().task='${k}';go('s02')">Wybierz</button></div></div>`}).join('')}</div>`,
+s03:()=>{const p=P();return `<div class="content nonav">${B()}<h1>Z kim i kiedy?</h1>
+ <section>${PEOPLE.map((x,i)=>`<button class="person ${p.people.includes(i)?'on':''}" onclick="toggle('people',${i})"><span class="av" style="background:${x.c}">${x.n[0]}</span><span><b>${x.n}</b><br><span class="small">${x.d}</span></span><span class="check">${p.people.includes(i)?'✓':''}</span></button>`).join('')}
+ <button class="link" style="text-align:left" >+ Dodaj nową osobę</button></section>
+ <section><h3>Kiedy?</h3><div class="half"><button class="chip ${p.when===0?'on':''}" onclick="set('when',0)">Po zajęciach (15:10)</button>${p.when===1?`<input class="pillfield" autofocus placeholder="np. czw 12:00" value="${esc(p.whenTxt)}" oninput="P().whenTxt=this.value">`:`<button class="chip" onclick="set('when',1)">Inna pora</button>`}</div></section>
+ <section><h3>Gdzie się spotykacie?</h3><div class="half"><button class="chip ${p.where===0?'on':''}" onclick="set('where',0)">Wyjście z uczelni</button>${p.where===1?`<input class="pillfield" placeholder="Wpisz miejsce" value="${esc(p.whereTxt)}" oninput="P().whereTxt=this.value">`:`<button class="chip" onclick="set('where',1)">Inne miejsce</button>`}</div></section>
+ <p class="small">Umów się z tą osobą po swojemu, na żywo albo wiadomością.</p>
+ <div class="sticky"><button class="btn" ${p.people.length&&p.when!==null&&p.where!==null?'':'disabled'} onclick="P().solo=false;go('s03a')">Zapisz plan</button>
+ <button class="link" onclick="P().solo=true;P().people=[];P().when=P().when??0;P().where=P().where??0;go('s03a')">Zrobię to sam/sama</button></div></div>`},
+s03a:()=>{const p=P(),t=T(),w=who();const obs=w?[`${w.n} zostanie dłużej na uczelni`,'Zacznie padać','Zajęcia się przedłużą','Nie będzie mi się chciało']:['Zajęcia się przedłużą','Zacznie padać','Zabraknie mi czasu','Nie będzie mi się chciało'];const re=w?t.cw:t.cws;
+ return `<div class="content nonav">${B()}<div class="toast"><span>✓</span><p style="font-size:15px">Plan zapisany. ${cap(whenStr())}${w?` z ${w.i}`:''}, ${whereStr()}.</p></div>
+ <div><h1>Co najbardziej może przeszkodzić?</h1><p class="small" style="font-size:15px;margin-top:4px">Zaplanuj to teraz, potem będzie łatwiej.</p></div>
+ <div class="chips">${obs.map((o,i)=>`<button class="chip ${p.obst===i?'on':''}" onclick="set('obst',${i})">${o}</button>`).join('')}</div>
+ <input class="field" placeholder="Wpisz własne…" value="${esc(p.obstTxt)}" oninput="P().obstTxt=this.value;P().obst=null" onblur="render()">
+ <section><h3>Co wtedy zrobisz?</h3>${re.map((o,i)=>`<button class="opt ${p.react===i?'on':''}" onclick="set('react',${i})"><span class="dot"></span>${o}</button>`).join('')}
+ <input class="field" placeholder="Wpisz własne…" value="${esc(p.reactTxt)}" oninput="P().reactTxt=this.value;P().react=null" onblur="render()"></section>
+ <div class="sticky"><button class="btn" onclick="go('s04')">Gotowe</button><button class="link" onclick="go('s04')">Pomiń</button></div></div>`},
+s01b:()=>{const w=who();return `<div class="head"><h1>Cześć, Ola</h1><p class="small">Środa, 12 listopada</p></div>
+ <div class="content"><div class="card"><span class="pill" style="align-self:flex-start">Teraz</span><span class="art">${ART}</span>
+ <h2 style="margin-top:8px">${T().t}</h2><p>${w?`Ty i ${w.n}`:'Ty'}, ${whenStr().replace('jutro ','')}, ${whereStr()}</p>
+ ${planBLine()}
+ <button class="btn" onclick="go('s06')">Zrobione</button><button class="link" onclick="go('s07a')">Nie udało się</button></div>
+ ${planCard()}</div>${nav('dzis')}`},
+s04:()=>moodScreen('before','Przed zadaniem','Jak się teraz czujesz?','s01b'),
+s06:()=>moodScreen('after','Po zadaniu','A jak czujesz się teraz?','s07'),
+s07:()=>{const p=P();return `<div class="content nonav">${B()}<h1>Zrobione!</h1>
+ <div class="card"><div class="cmp"><div>${face(p.before)}<br><span class="small">Przed</span><br><b>${MOODS[p.before]} (${p.before+1})</b></div><span>→</span><div>${face(p.after)}<br><span class="small">Po</span><br><b>${MOODS[p.after]} (${p.after+1})</b></div></div>
+ <p class="small" style="text-align:center">Każdy wynik coś mówi,<br>także gdy nastrój się nie zmienia.</p></div>
+ <section><h3>Co było najprzyjemniejsze?</h3><div class="chips">${NICE.map((o,i)=>`<button class="chip ${p.nice.includes(i)?'on':''}" onclick="toggle('nice',${i})">${o}</button>`).join('')}</div></section>
+ <section><h3>Co dziś Ci wyszło?</h3><input class="field" placeholder="np. umówienie się z kimś z grupy" value="${esc(p.win)}" oninput="P().win=this.value"></section>
+ <div class="sticky"><button class="btn" onclick="finish(true);S.hist=[];S.screen='s01';render()">Gotowe</button><button class="link" onclick="finish(true);go('s08')">Zaplanuj kolejną aktywność</button></div></div>`},
+s07a:()=>{const p=P();return `<div class="content nonav">${B()}<div><h1>Dziś się nie udało.</h1><p style="margin-top:6px">Jutro możesz spróbować czegoś innego.</p></div>
+ <section><h3>Co stanęło na przeszkodzie?</h3><div class="chips">${BLOCKERS.map((o,i)=>`<button class="chip ${p.blocker===i?'on':''}" onclick="set('blocker',${i})">${o}</button>`).join('')}</div></section>
+ <div class="card"><span class="pill" style="align-self:flex-start">Na jutro coś innego</span><span class="art">${ART}</span><h2 style="margin-top:8px;max-width:60%">${TASKS.przerwa.t}</h2><span class="pill" style="align-self:flex-start">10 min</span></div>
+ <div class="sticky"><button class="btn" onclick="finish(false);S.p=fresh();S.p.task='przerwa';S.hist=[];go('s02')">Biorę na jutro</button><button class="btn2" style="margin-top:8px" onclick="finish(false);S.p=fresh();S.hist=[];go('s02b')">Wybiorę inne</button></div></div>`},
+s08:()=>{const log=store.get();const done=Math.max(1,log.filter(e=>e.done).length);const last=log[log.length-1];
+ const sr=last?{t:esc(last.when||'15:10'),n:esc(last.task)+(last.with?` z ${esc(last.withI)}`:''),done:last.done}:{t:'15:10',n:'Wspólny powrót',done:true};
+ const E=[['ŚR','12',sr.t,sr.n,sr.done],['CZW','13','18:00','Siłownia z Martą'],['SOB','15','11:00','Zakupy pieszo z Zosią']];
+ const W=[['Pon',10],['Wt',11],['Śr',12,1],['Czw',13,1],['Pt',14],['Sob',15,1],['Ndz',16]];
+ return `<div class="content"><div><h1>Ten tydzień</h1><p style="margin-top:2px">10-16 listopada</p></div>
+ <div class="card" style="flex-direction:row;justify-content:space-between;padding:12px 8px;gap:2px;border-radius:24px">${W.map(([d,n,e])=>`<div style="flex:1;text-align:center;padding:8px 0 4px;border-radius:16px;${n===12?'background:var(--peach)':''}"><span style="font-size:13px">${d}</span><br><b style="font-size:18px;font-weight:600">${n}</b><div style="height:8px;display:grid;place-items:center">${e?'<span style="width:5px;height:5px;border-radius:50%;background:var(--teal)"></span>':''}</div></div>`).join('')}</div>
+ ${E.map(([d,n,t,x,ok])=>`<div class="card" style="flex-direction:row;align-items:center;padding:16px;gap:14px;min-height:84px"><div style="background:${ok?'var(--sky)':'var(--peach)'};border-radius:16px;width:50px;height:52px;padding-top:3px;line-height:1.2;text-align:center;flex:none"><span style="font-size:13px;font-weight:600">${d}</span><br><b style="font-size:22px;font-weight:600">${n}</b></div><div style="flex:1"><span style="font-size:13px">${t}</span><br><b style="font-weight:600">${x}</b></div>${ok?'<span class="pill blue">✓ Zrobione</span>':''}</div>`).join('')}
+ <p class="small">Zrobione w tym tygodniu: ${done}</p><button class="btn2">Dodaj aktywność</button></div>${nav('kal')}`},
+s09:()=>{const L=[['Marta','wspólny powrót, dziś'],['Zosia','zakupy pieszo, tydzień temu'],['Kuba','jeszcze nic razem'],['Ania','przerwa na zewnątrz, 2 tygodnie temu']];
+ return `<div class="content"><h1>Buddies</h1>${L.map(([n,d])=>{const x=PEOPLE.find(p=>p.n===n);return `<div class="person" style="cursor:default"><span class="av" style="background:${x.c}">${n[0]}</span><span><b>${n}</b><br><span class="small">${d}</span></span></div>`}).join('')}
+ <button class="link" style="text-align:left">+ Dodaj osobę</button></div>${nav('bud')}`},
+s10:()=>{const log=store.get().filter(e=>e.after!=null);const pre=[2.6,3.0,2.8,2.9],post=[3.4,3.8,3.5,3.7],lab=['20 paź','27 paź','3 lis','10 lis'];
+ if(log.length){const avg=a=>Math.round(a.reduce((s,x)=>s+x,0)/a.length*10)/10;pre.push(avg(log.map(e=>e.before+1)));post.push(avg(log.map(e=>e.after+1)));lab.push('Twoje');}
+ return `<div class="content"><h1>Twój nastrój przed aktywnościami i po nich</h1>
+ <div class="row small"><span style="color:#E8606A">- - przed</span><span>— po</span></div><div class="card">${chart(pre,post,lab)}</div>
+ ${log.length?`<p class="small">Ostatni punkt to średnia z Twoich ocen w tej aplikacji (${log.length}).</p>`:''}
+ <button class="link small" onclick="localStorage.removeItem('proto_log');render()">Wyczyść moje dane</button></div>${nav('nas')}`}
+};
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function planCard(){return `<div class="card" style="background:var(--sky);flex-direction:row;align-items:center"><div style="background:#fff;border-radius:12px;padding:6px 10px;text-align:center"><span class="small">CZW</span><br><b style="font-size:20px">13</b></div><div><b>Najbliższy plan</b><br>18:00 Siłownia z Martą</div></div>`}
+function planBLine(){const p=P();const t=T(),w=who();const re=w?t.cw:t.cws;const r=p.reactTxt||(p.react!=null?re[p.react]:'');return r?`<p class="small">Plan B: ${esc(r)}</p>`:''}
+function moodScreen(k,lab,q,next){const p=P();const w=who();return `<div class="head">${B()}<p style="font-weight:600;font-size:14px">${lab}${w?` z ${w.i}`:''}</p><h1>${q}</h1></div>
+ <div class="content nonav"><div class="moods">${MOODS.map((m,i)=>`<button class="mood ${p[k]===i?'on':''}" onclick="set('${k}',${i})">${face(i)}<span>${m}</span></button>`).join('')}</div>
+ <div class="sticky" style="margin-top:auto"><button class="btn" ${p[k]==null?'disabled':''} onclick="go('${next}')">Dalej</button></div></div>`}
+function finish(done){const p=P(),w=who();store.add({date:new Date().toISOString(),when:whenStr().replace('jutro ',''),task:T().t,with:w?w.n:null,withI:w?w.i:null,before:p.before,after:done?p.after:null,done,nice:p.nice.map(i=>NICE[i]),win:p.win,blocker:p.blocker});S.p=fresh()}
+function chart(a,b,lab){const W=320,H=300,px=30,py=20,n=a.length;const X=i=>px+i*(W-px-14)/(n-1),Y=v=>py+(5-v)*(H-py-28)/4;
+ const pl=s=>s.map((v,i)=>`${X(i)},${Y(v)}`).join(' ');let g='';for(let v=1;v<=5;v++)g+=`<line x1="${px}" x2="${W-6}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1B3A4B" stroke-opacity=".12"/><text x="8" y="${Y(v)+4}" font-size="11" fill="#5D7280">${v}</text>`;
+ const pts=(s,c)=>s.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${c}"/><text x="${X(i)}" y="${Y(v)-9}" font-size="11" text-anchor="middle" fill="#1B3A4B">${v.toFixed(1).replace('.',',')}</text>`).join('');
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}<polyline points="${pl(a)}" fill="none" stroke="#E8606A" stroke-width="2.5" stroke-dasharray="6 5"/><polyline points="${pl(b)}" fill="none" stroke="#1B3A4B" stroke-width="2.5"/>${pts(a,'#E8606A')}${pts(b,'#1B3A4B')}${lab.map((l,i)=>`<text x="${X(i)}" y="${H-6}" font-size="11" text-anchor="middle" fill="#5D7280">${l}</text>`).join('')}</svg>`}
+function render(){const a=document.activeElement;const keep=a&&a.tagName==='INPUT'?a.placeholder:null;$('#app').innerHTML=SCREENS[S.screen]();document.body.classList.toggle('peachtop',!!document.querySelector('#app>.head,#app>.lock'));if(keep){const el=[...document.querySelectorAll('input')].find(i=>i.placeholder===keep);if(el){el.focus();const v=el.value;el.setSelectionRange(v.length,v.length)}}}
+render();
+</script>
+</body>
+</html>
